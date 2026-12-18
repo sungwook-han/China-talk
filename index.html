@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#c8102e">
+<title>중국어 통역기</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;800&family=Noto+Sans+SC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ee,#121010);--card:light-dark(#fff,#1d1a19);--ink:light-dark(#1c1714,#f4ede8);--mut:light-dark(#76695f,#b3a79e);--me:light-dark(#1d4ed8,#6f9bff);--you:light-dark(#c8102e,#ff5a6e);--line:light-dark(#e8dfd6,#332d2a)}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans KR",system-ui,sans-serif;display:flex;flex-direction:column;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);overflow-x:clip}
+.zh{font-family:"Noto Sans SC","PingFang SC",sans-serif}
+button,input,select{font:inherit;font-size:16px}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--me);outline-offset:2px}
+.half{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-height:0}
+#you{transform:rotate(180deg);border-bottom:1px solid var(--line)}
+body.side #you{transform:none}
+.who{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:700}
+.bub{flex:1;background:var(--card);border-radius:18px;padding:14px 16px;overflow-y:auto;border:1px solid var(--line)}
+.big{font-size:clamp(24px,6.5vw,34px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.small{font-size:15px;color:var(--mut);margin-top:8px;overflow-wrap:anywhere}
+.py{font-size:14px;color:var(--mut)}
+.mic{width:100%;min-height:64px;color:#fff;font-size:19px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:10px}
+#you .mic{background:var(--you)}#me .mic{background:var(--me)}
+.mic.on{animation:pulse 1s infinite}
+@keyframes pulse{50%{filter:brightness(1.25)}}
+.mic svg{width:22px;height:22px;fill:currentColor}
+.tool{display:flex;gap:8px;align-items:center;padding:8px 16px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto}
+.tool button,.chip{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;white-space:nowrap;flex:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{min-height:40px;border-radius:999px;font-size:15px}
+.type{display:flex;gap:8px}
+.type input{flex:1;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);padding:0 12px}
+.type button{background:var(--me);color:#fff;padding:0 16px;font-weight:700}
+#st{font-size:13px;color:var(--mut);padding:0 16px 6px;min-height:20px}
+dialog{border:0;border-radius:18px;background:var(--card);color:var(--ink);width:min(560px,94vw);max-height:80vh;padding:18px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 10px;font-size:20px}
+.log{border-top:1px solid var(--line);padding:10px 0}
+.log .t{font-size:12px;color:var(--mut)}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
+.close{background:var(--ink);color:var(--bg);width:100%;margin-top:14px;font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="half" id="you" aria-label="상대방 (중국어)">
+  <div class="who"><span class="zh">对方 · 中文</span><button class="chip zh" id="youRe" type="button">再听一遍</button></div>
+  <div class="bub" id="youBub"><div class="big zh">请按下面的按钮说中文。</div><div class="small">아래 버튼을 누르고 중국어로 말해주세요.</div></div>
+  <button class="mic zh" id="youMic" type="button"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>点击说话 · 说中文</button>
+</section>
+
+<div class="tool">
+  <button id="flip" type="button">마주보기 끄기</button>
+  <button id="histB" type="button">대화 기록</button>
+  <button id="setB" type="button">설정</button>
+</div>
+<div id="st" role="status"></div>
+
+<section class="half" id="me" aria-label="나 (한국어)">
+  <div class="who"><span>나 · 한국어</span><button class="chip" id="meRe" type="button">다시 듣기</button></div>
+  <div class="bub" id="meBub"><div class="big">버튼을 누르고 한국어로 말해.</div><div class="small">중국어로 바꿔서 읽어줄게.</div></div>
+  <div class="chips" id="chips"></div>
+  <form class="type" id="typeF"><input id="typeI" placeholder="글자로 쓰기 (한국어)" autocomplete="off"><button type="submit">번역</button></form>
+  <button class="mic" id="meMic" type="button"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>눌러서 말하기 · 한국어</button>
+</section>
+
+<dialog id="histD"><h2>대화 기록</h2><div id="hist"></div><button class="chip" id="clrH" type="button" style="margin-top:10px">기록 지우기</button><button class="close" type="button" data-close>닫기</button></dialog>
+<dialog id="setD"><h2>설정</h2>
+  <label for="eng">번역 엔진</label>
+  <select id="eng"><option value="auto">자동 (구글 먼저, 안 되면 MyMemory)</option><option value="google">구글 번역</option><option value="mm">MyMemory</option></select>
+  <label for="mail">MyMemory 이메일 (넣으면 하루 번역량이 늘어나, 선택)</label>
+  <input id="mail" type="email" placeholder="you@example.com">
+  <label for="rate">읽는 속도</label>
+  <select id="rate"><option value="0.8">천천히</option><option value="0.95" selected>보통</option><option value="1.1">빠르게</option></select>
+  <label><input id="auto" type="checkbox" checked style="width:auto;min-height:0"> 번역하면 자동으로 소리 내서 읽기</label>
+  <p class="small">음성 인식은 아이폰(애플) 서버를, 번역은 인터넷 번역 서비스를 써. 인터넷이 꼭 필요하고, 중국에서는 VPN 우회 eSIM이면 구글도 돼. 대화 내용은 이 폰에만 저장돼.</p>
+  <button class="close" type="button" data-close>닫기</button></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L={me:{sr:'ko-KR',tts:'zh-CN',from:'ko',to:'zh-CN'},you:{sr:'zh-CN',tts:'ko-KR',from:'zh-CN',to:'ko'}};
+const PH=['이거 얼마예요?','화장실 어디예요?','맵지 않게 해주세요','아이가 먹을 거예요','이걸로 주세요','계산해주세요','여기로 가주세요','영수증 주세요','물 좀 주세요','고수 빼주세요','사진 좀 찍어주시겠어요?','감사합니다'];
+const st=t=>{$('st').textContent=t||''};
+const S=(()=>{try{return JSON.parse(localStorage.getItem('tk.set')||'{}')}catch(e){return{}}})();
+['eng','mail','rate'].forEach(k=>{if(S[k]!=null)$(k).value=S[k]});if(S.auto!=null)$('auto').checked=S.auto;
+const saveS=()=>{try{localStorage.setItem('tk.set',JSON.stringify({eng:$('eng').value,mail:$('mail').value,rate:$('rate').value,auto:$('auto').checked}))}catch(e){}};
+['eng','mail','rate','auto'].forEach(k=>$(k).addEventListener('change',saveS));
+let H=[];try{H=JSON.parse(localStorage.getItem('tk.hist')||'[]')}catch(e){}
+const last={me:null,you:null};
+
+async function gtx(q,f,t){const r=await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=${f}&tl=${t}&dt=t&dt=rm&q=${encodeURIComponent(q)}`);if(!r.ok)throw 0;const j=await r.json();const tr=j[0].filter(x=>x[0]).map(x=>x[0]).join('');const py=(j[0].find(x=>!x[0]&&x[2])||[])[2]||'';return{tr,py}}
+async function mym(q,f,t){const m=$('mail').value.trim();const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q.slice(0,480))}&langpair=${f}|${t}${m?`&de=${encodeURIComponent(m)}`:''}`);if(!r.ok)throw 0;const j=await r.json();if(+j.responseStatus!==200)throw 0;return{tr:j.responseData.translatedText,py:''}}
+async function tr(q,f,t){const e=$('eng').value;
+  if(e==='google')return gtx(q,f,t);if(e==='mm')return mym(q,f,t);
+  try{return await gtx(q,f,t)}catch(x){return mym(q,f,t)}}
+
+let voices=[];const lv=()=>{voices=speechSynthesis.getVoices()};if('speechSynthesis'in window){lv();speechSynthesis.onvoiceschanged=lv}
+function say(text,lang){if(!('speechSynthesis'in window)||!text)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=+$('rate').value||.95;const v=voices.find(v=>v.lang.replace('_','-').startsWith(lang));if(v)u.voice=v;speechSynthesis.speak(u)}
+let unlocked=false;function unlock(){if(unlocked||!('speechSynthesis'in window))return;unlocked=true;const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u)}
+
+function show(side,src,res){
+  // side: who spoke. Translation goes to the other half so each reads their own language.
+  const other=side==='me'?'you':'me';
+  if(side==='me'){
+    $('youBub').innerHTML=`<div class="big zh">${esc(res.tr)}</div>${res.py?`<div class="py">${esc(res.py)}</div>`:''}<div class="small">${esc(src)}</div>`;
+    $('meBub').innerHTML=`<div class="big">${esc(src)}</div><div class="small zh">${esc(res.tr)}</div>${res.py?`<div class="py">${esc(res.py)}</div>`:''}`;
+  }else{
+    $('meBub').innerHTML=`<div class="big">${esc(res.tr)}</div><div class="small zh">${esc(src)}</div>`;
+    $('youBub').innerHTML=`<div class="big zh">${esc(src)}</div><div class="small">${esc(res.tr)}</div>`;
+  }
+  last[side]={t:res.tr,lang:L[side].tts};
+  H.unshift({w:side,s:src,t:res.tr,p:res.py||'',at:Date.now()});H=H.slice(0,200);try{localStorage.setItem('tk.hist',JSON.stringify(H))}catch(e){}
+  if($('auto').checked)say(res.tr,L[side].tts);
+}
+async function run(side,text){
+  text=(text||'').trim();if(!text)return;st('번역 중… 正在翻译…');
+  try{const res=await tr(text,L[side].from,L[side].to);show(side,text,res);st('')}
+  catch(e){st('번역이 안 됐어. 인터넷을 확인하거나 설정에서 엔진을 바꿔봐.')}
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec=null,cur=null;
+function stop(){if(rec)try{rec.stop()}catch(e){}}
+function listen(side){
+  unlock();
+  if(!SR){st('이 브라우저는 음성 인식을 못 해. 사파리에서 열거나 글자로 써줘.');return}
+  if(rec){const was=cur;stop();if(was===side)return}
+  cur=side;rec=new SR();rec.lang=L[side].sr;rec.interimResults=true;rec.continuous=false;rec.maxAlternatives=1;
+  const btn=$(side+'Mic'),bub=$(side+'Bub');let fin='';btn.classList.add('on');
+  st(side==='me'?'듣고 있어… 말이 끝나면 잠깐 기다려.':'正在听… 说完请稍等。');
+  rec.onresult=e=>{let t='';for(const r of e.results)t+=r[0].transcript;fin=t;bub.innerHTML=`<div class="big${side==='you'?' zh':''}">${esc(t)}</div><div class="small">…</div>`};
+  rec.onerror=e=>{st(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크나 음성 인식 권한이 꺼져 있어. 설정 → 사파리 → 마이크, 그리고 설정 → Siri에서 켜줘.':e.error==='no-speech'?'아무 말도 못 들었어. 다시 눌러줘.':'음성 인식이 끊겼어. 다시 눌러줘.')};
+  rec.onend=()=>{btn.classList.remove('on');rec=null;cur=null;if(fin)run(side,fin);else if(!$('st').textContent.includes('권한'))st('')};
+  try{rec.start()}catch(e){btn.classList.remove('on');rec=null;cur=null;st('음성 인식을 시작하지 못했어. 다시 눌러줘.')}
+}
+$('meMic').addEventListener('click',()=>listen('me'));
+$('youMic').addEventListener('click',()=>listen('you'));
+$('meRe').addEventListener('click',()=>{unlock();last.me?say(last.me.t,last.me.lang):st('아직 번역한 말이 없어.')});
+$('youRe').addEventListener('click',()=>{unlock();last.you?say(last.you.t,last.you.lang):st('还没有翻译。')});
+$('chips').innerHTML=PH.map(p=>`<button class="chip" type="button" data-p="${esc(p)}">${esc(p)}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b){unlock();run('me',b.dataset.p)}});
+$('typeF').addEventListener('submit',e=>{e.preventDefault();unlock();run('me',$('typeI').value);$('typeI').value=''});
+$('flip').addEventListener('click',()=>{const s=document.body.classList.toggle('side');$('flip').textContent=s?'마주보기 켜기':'마주보기 끄기'});
+function renderH(){$('hist').innerHTML=H.length?H.map(h=>`<div class="log"><div class="t">${h.w==='me'?'나':'상대방'} · ${new Date(h.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</div><div class="${h.w==='you'?'zh':''}">${esc(h.s)}</div><div class="${h.w==='me'?'zh':''}" style="font-weight:700">${esc(h.t)}</div>${h.p?`<div class="py">${esc(h.p)}</div>`:''}</div>`).join(''):'<p class="small">아직 대화가 없어.</p>'}
+$('histB').addEventListener('click',()=>{renderH();$('histD').showModal()});
+$('setB').addEventListener('click',()=>$('setD').showModal());
+$('clrH').addEventListener('click',()=>{H=[];try{localStorage.removeItem('tk.hist')}catch(e){}renderH()});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+if(!SR)st('음성 인식이 안 되는 브라우저야. 아이폰 사파리에서 열어줘. 글자로 쓰기는 돼.');
+}
+</script>
+</body>
+</html>
