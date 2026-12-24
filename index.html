@@ -16,11 +16,11 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Noto Sans KR
 button,input,select{font:inherit;font-size:16px}
 button{cursor:pointer;border:0;border-radius:14px;min-height:44px}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--me);outline-offset:2px}
-.half{flex:1;display:flex;flex-direction:column;gap:10px;padding:14px 16px;min-height:0}
+.half{flex:1 0 auto;display:flex;flex-direction:column;gap:10px;padding:14px 16px}
 #you{transform:rotate(180deg);border-bottom:1px solid var(--line)}
 body.side #you{transform:none}
 .who{display:flex;align-items:center;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:700}
-.bub{flex:1;background:var(--card);border-radius:18px;padding:14px 16px;overflow-y:auto;border:1px solid var(--line)}
+.bub{flex:1;min-height:76px;background:var(--card);border-radius:18px;padding:14px 16px;overflow-y:auto;border:1px solid var(--line)}
 .big{font-size:clamp(24px,6.5vw,34px);font-weight:700;line-height:1.25;overflow-wrap:anywhere}
 .small{font-size:15px;color:var(--mut);margin-top:8px;overflow-wrap:anywhere}
 .py{font-size:14px;color:var(--mut)}
@@ -29,7 +29,7 @@ body.side #you{transform:none}
 .mic.on{animation:pulse 1s infinite}
 @keyframes pulse{50%{filter:brightness(1.25)}}
 .mic svg{width:22px;height:22px;fill:currentColor}
-.tool{display:flex;gap:8px;align-items:center;padding:8px 16px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto}
+.tool{flex:none;display:flex;gap:8px;align-items:center;padding:8px 16px;background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow-x:auto}
 .tool button,.chip{background:transparent;border:1px solid var(--line);color:var(--ink);padding:0 14px;white-space:nowrap;flex:none}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
 .chip{min-height:40px;border-radius:999px;font-size:15px}
@@ -46,6 +46,10 @@ label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
 select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0 10px}
 .close{background:var(--ink);color:var(--bg);width:100%;margin-top:14px;font-weight:700}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.tool .pbtn{background:var(--ink);color:var(--bg);font-weight:700;border:0}
+.pick{display:flex;gap:8px}.pick label{flex:1;margin:0;min-height:52px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--me);color:#fff;font-weight:700;font-size:16px;cursor:pointer}
+#prev{display:block;max-width:100%;max-height:32vh;margin:10px auto 0;border-radius:10px}
+.ln{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}.ln b{display:block;font-size:18px}
 </style>
 </head>
 <body>
@@ -58,6 +62,7 @@ select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);bord
 </section>
 
 <div class="tool">
+  <button id="picB" class="pbtn" type="button">📷 사진 번역</button>
   <button id="flip" type="button">마주보기 끄기</button>
   <button id="histB" type="button">대화 기록</button>
   <button id="setB" type="button">설정</button>
@@ -71,6 +76,14 @@ select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);bord
   <form class="type" id="typeF"><input id="typeI" placeholder="글자로 쓰기 (한국어)" autocomplete="off"><button type="submit">번역</button></form>
   <button class="mic" id="meMic" type="button"><svg viewBox="0 0 24 24"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg>눌러서 말하기 · 한국어</button>
 </section>
+
+<dialog id="picD"><h2>사진 번역 (중국어 → 한국어)</h2>
+  <div class="pick"><label>📷 찍기<input id="cam" type="file" accept="image/*" capture="environment" hidden></label><label>🖼 앨범<input id="alb" type="file" accept="image/*" hidden></label></div>
+  <p class="small">메뉴·간판을 정면에서 글자가 크게 나오게 찍어. 손글씨나 꾸민 글씨는 잘 못 읽어.</p>
+  <img id="prev" alt="고른 사진" hidden>
+  <p class="small" id="picSt" role="status"></p>
+  <div id="picOut"></div>
+  <button class="close" type="button" data-close>닫기</button></dialog>
 
 <dialog id="histD"><h2>대화 기록</h2><div id="hist"></div><button class="chip" id="clrH" type="button" style="margin-top:10px">기록 지우기</button><button class="close" type="button" data-close>닫기</button></dialog>
 <dialog id="setD"><h2>설정</h2>
@@ -154,6 +167,37 @@ $('typeF').addEventListener('submit',e=>{e.preventDefault();unlock();run('me',$(
 $('typeY').addEventListener('submit',e=>{e.preventDefault();unlock();run('you',$('typeYI').value);$('typeYI').value='';$('typeYI').blur()});
 $('flip').addEventListener('click',()=>{const s=document.body.classList.toggle('side');$('flip').textContent=s?'마주보기 켜기':'마주보기 끄기'});
 function renderH(){$('hist').innerHTML=H.length?H.map(h=>`<div class="log"><div class="t">${h.w==='me'?'나':'상대방'} · ${new Date(h.at).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})}</div><div class="${h.w==='you'?'zh':''}">${esc(h.s)}</div><div class="${h.w==='me'?'zh':''}" style="font-weight:700">${esc(h.t)}</div>${h.p?`<div class="py">${esc(h.p)}</div>`:''}</div>`).join(''):'<p class="small">아직 대화가 없어.</p>'}
+let ocrP=null,job=0;
+const picSt=t=>{$('picSt').textContent=t};
+function loadOcr(){
+  if(!ocrP){ocrP=(async()=>{
+    if(!window.Tesseract)await new Promise((ok,no)=>{const c=document.createElement('script');c.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';c.onload=ok;c.onerror=()=>{c.remove();no(new Error('load'))};document.head.appendChild(c)});
+    const w=await Tesseract.createWorker('chi_sim+eng',1,{logger:m=>{if(m.status==='recognizing text')picSt('글자 읽는 중… '+Math.round(m.progress*100)+'%')}});
+    await w.setParameters({tessedit_pageseg_mode:'3'});
+    return w})();ocrP.catch(()=>{ocrP=null})}
+  return ocrP}
+async function shrink(file){
+  const url=URL.createObjectURL(file);
+  try{const img=new Image();img.src=url;await img.decode();
+    const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+  finally{URL.revokeObjectURL(url)}}
+async function photo(file){
+  if(!file)return;const my=++job;$('picOut').innerHTML='';
+  try{
+    picSt('준비 중… 처음 한 번은 글자 인식 자료를 내려받아서 좀 걸려.');
+    const c=await shrink(file);$('prev').src=c.toDataURL('image/jpeg',.8);$('prev').hidden=false;
+    const w=await loadOcr();const {data}=await w.recognize(c);if(my!==job)return;
+    const lines=(data.lines||[]).filter(l=>l.confidence>10).map(l=>l.text.replace(/\s+(?=[\u3000-\u9fff\uff00-\uffef])/g,'').replace(/([\u3000-\u9fff\uff00-\uffef])\s+/g,'$1').trim()).filter(t=>/[\u4e00-\u9fff]/.test(t)).slice(0,30);
+    if(!lines.length){picSt('중국어 글자를 못 읽었어. 더 가까이, 밝은 곳에서 다시 찍어줘.');return}
+    picSt('번역 중…');let fail=0;
+    for(const l of lines){let t='';try{t=(await tr(l,'zh-CN','ko')).tr}catch(e){fail++;t='(번역 실패)'}
+      if(my!==job)return;$('picOut').insertAdjacentHTML('beforeend',`<div class="ln"><b>${esc(t)}</b><span class="zh small">${esc(l)}</span></div>`)}
+    picSt(fail?'일부는 번역하지 못했어. 인터넷을 확인해줘.':'읽은 글자가 틀릴 수 있으니 가격·알레르기는 원문도 확인해.');
+  }catch(e){if(my===job)picSt('사진을 읽지 못했어. 인터넷을 확인하고 다시 해줘.')}
+}
+['cam','alb'].forEach(i=>$(i).addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';photo(f)}));
+$('picB').addEventListener('click',()=>$('picD').showModal());
 $('histB').addEventListener('click',()=>{renderH();$('histD').showModal()});
 $('setB').addEventListener('click',()=>$('setD').showModal());
 $('clrH').addEventListener('click',()=>{H=[];try{localStorage.removeItem('tk.hist')}catch(e){}renderH()});
