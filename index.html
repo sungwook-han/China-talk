@@ -79,7 +79,7 @@ select,dialog input{width:100%;min-height:44px;border:1px solid var(--line);bord
 
 <dialog id="picD"><h2>사진 번역 (중국어 → 한국어)</h2>
   <div class="pick"><label>📷 찍기<input id="cam" type="file" accept="image/*" capture="environment" hidden></label><label>🖼 앨범<input id="alb" type="file" accept="image/*" hidden></label></div>
-  <p class="small">메뉴·간판을 정면에서 글자가 크게 나오게 찍어. 손글씨나 꾸민 글씨는 잘 못 읽어.</p>
+  <p class="small">메뉴·간판을 정면에서 글자가 크게 나오게 찍어. 손글씨나 꾸민 글씨는 잘 못 읽어. 흐리거나 작은 사진은 확대·보정해서 읽지만 틀리기 쉬워.</p>
   <img id="prev" alt="고른 사진" hidden>
   <button class="chip" id="origB" type="button" style="margin-top:8px" hidden>원문 보기</button>
   <p class="small" id="picSt" role="status"></p>
@@ -180,8 +180,8 @@ function loadOcr(){
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();
-    const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
-    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c}
+    const long=Math.max(img.naturalWidth,img.naturalHeight),k=long>2200?2200/long:Math.min(4,2200/long),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
   finally{URL.revokeObjectURL(url)}}
 let shot={orig:'',ko:'',on:false};
 function stamp(g,b,text){
@@ -192,12 +192,27 @@ function stamp(g,b,text){
   let n=Math.round(h*.85);g.font=font(n);const tw=g.measureText(text).width;
   if(tw>w)n=Math.max(Math.round(h*.45),Math.floor(n*w/tw));g.font=font(n);
   g.fillStyle=dark?'#fff':'#111';g.textBaseline='middle';g.fillText(text,x,y+h/2,w)}
+// 저화질 대비: 흑백 + 대비 늘리기 + 선명하게 (어두운 바탕은 반전)
+function enhance(c){
+  const w=c.width,h=c.height,o=document.createElement('canvas');o.width=w;o.height=h;
+  const g=o.getContext('2d');g.drawImage(c,0,0);const im=g.getImageData(0,0,w,h),d=im.data,n=w*h,v=new Uint8ClampedArray(n),hist=new Array(256).fill(0);
+  for(let i=0;i<n;i++){v[i]=d[i*4]*.3+d[i*4+1]*.6+d[i*4+2]*.1;hist[v[i]]++}
+  const pct=p=>{let s=0;for(let i=0;i<256;i++){s+=hist[i];if(s>=n*p)return i}return 255};
+  const lo=pct(.01),hi=pct(.99),sc=255/Math.max(40,hi-lo),inv=pct(.5)<100;
+  for(let i=0;i<n;i++){const t=(v[i]-lo)*sc;v[i]=inv?255-t:t}
+  const r=Math.max(1,Math.round(w/900));
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){const i=y*w+X,a=v[i];
+    const m=(v[y*w+Math.max(0,X-r)]+v[y*w+Math.min(w-1,X+r)]+v[Math.max(0,y-r)*w+X]+v[Math.min(h-1,y+r)*w+X])/4;
+    const s=a+(a-m)*.8;d[i*4]=d[i*4+1]=d[i*4+2]=s<0?0:s>255?255:s}
+  g.putImageData(im,0,0);return o}
 async function photo(file){
   if(!file)return;const my=++job;$('picOut').innerHTML='';
   try{
     picSt('준비 중… 처음 한 번은 글자 인식 자료를 내려받아서 좀 걸려.');
     const c=await shrink(file);shot={orig:c.toDataURL('image/jpeg',.85),ko:'',on:false};$('origB').hidden=true;$('origB').textContent='원문 보기';$('prev').src=shot.orig;$('prev').hidden=false;
-    const w=await loadOcr();const {data}=await w.recognize(c);if(my!==job)return;
+    const w=await loadOcr();let {data}=await w.recognize(c);
+    // 흐리면 보정본으로 한 번 더 읽고 더 확실한 쪽을 써
+    if(data.confidence<80&&my===job){picSt('흐린 사진이라 보정해서 한 번 더 읽는 중…');const r=await w.recognize(enhance(c));if(r.data.confidence>data.confidence)data=r.data}if(my!==job)return;
     const lines=(data.lines||[]).filter(l=>l.confidence>10).map(l=>({b:l.bbox,s:l.text.replace(/\s+(?=[\u3000-\u9fff\uff00-\uffef])/g,'').replace(/([\u3000-\u9fff\uff00-\uffef])\s+/g,'$1').trim()})).filter(o=>/[\u4e00-\u9fff]/.test(o.s)).slice(0,30);
     if(!lines.length){picSt('중국어 글자를 못 읽었어. 더 가까이, 밝은 곳에서 다시 찍어줘.');return}
     picSt('번역 중…');let fail=0;
