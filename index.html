@@ -180,7 +180,7 @@ function loadOcr(){
 async function shrink(file){
   const url=URL.createObjectURL(file);
   try{const img=new Image();img.src=url;await img.decode();
-    const long=Math.max(img.naturalWidth,img.naturalHeight),k=long>2200?2200/long:Math.min(4,2200/long),c=document.createElement('canvas');
+    const k=Math.min(1,1800/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
     c.width=Math.round(img.naturalWidth*k);c.height=Math.round(img.naturalHeight*k);const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);return c}
   finally{URL.revokeObjectURL(url)}}
 let shot={orig:'',ko:'',on:false};
@@ -205,14 +205,28 @@ function enhance(c){
     const m=(v[y*w+Math.max(0,X-r)]+v[y*w+Math.min(w-1,X+r)]+v[Math.max(0,y-r)*w+X]+v[Math.min(h-1,y+r)*w+X])/4;
     const s=a+(a-m)*.8;d[i*4]=d[i*4+1]=d[i*4+2]=s<0?0:s>255?255:s}
   g.putImageData(im,0,0);return o}
+const score=l=>(l.confidence-35)*(l.text.match(/[\u4e00-\u9fff]/g)||[]).length;
+const overlap=(a,b)=>{const w=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),h=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);return w>0&&h>0&&w*h>.4*Math.min((a.x1-a.x0)*(a.y1-a.y0),(b.x1-b.x0)*(b.y1-b.y0))};
 async function photo(file){
   if(!file)return;const my=++job;$('picOut').innerHTML='';
   try{
     picSt('준비 중… 처음 한 번은 글자 인식 자료를 내려받아서 좀 걸려.');
     const c=await shrink(file);shot={orig:c.toDataURL('image/jpeg',.85),ko:'',on:false};$('origB').hidden=true;$('origB').textContent='원문 보기';$('prev').src=shot.orig;$('prev').hidden=false;
-    const w=await loadOcr();let {data}=await w.recognize(c);
-    // 흐리면 보정본으로 한 번 더 읽고 더 확실한 쪽을 써
-    if(data.confidence<80&&my===job){picSt('흐린 사진이라 보정해서 한 번 더 읽는 중…');const r=await w.recognize(enhance(c));if(r.data.confidence>data.confidence)data=r.data}if(my!==job)return;
+    const w=await loadOcr();// 원본, 확대, 보정본을 차례로 읽고 줄마다 가장 확실한 결과를 골라 써
+    const long=Math.max(c.width,c.height),up=Math.max(1,Math.min(4,2200/long)),found=[];
+    const passes=[[1,false]];if(up>1.2)passes.push([up,false]);passes.push([up,true]);
+    for(const [k,fx] of passes){
+      const o=document.createElement('canvas');o.width=Math.round(c.width*k);o.height=Math.round(c.height*k);
+      const g=o.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(c,0,0,o.width,o.height);
+      const r=await w.recognize(fx?enhance(o):o);if(my!==job)return;
+      for(const l of r.data.lines||[]){const q=l.bbox,n={text:l.text,confidence:l.confidence,bbox:{x0:q.x0/k,y0:q.y0/k,x1:q.x1/k,y1:q.y1/k}};
+        if(l.confidence<=10||!/[\u4e00-\u9fff]/.test(l.text))continue;
+        const hit=found.filter(f=>overlap(f.bbox,n.bbox));
+        if(!hit.length)found.push(n);
+        else if(hit.every(f=>score(n)>score(f)&&n.bbox.y1-n.bbox.y0<1.6*(f.bbox.y1-f.bbox.y0))){hit.forEach(f=>found.splice(found.indexOf(f),1));found.push(n)}}
+      if(r.data.confidence>=90)break;
+      picSt('더 잘 읽으려고 다시 확인하는 중…')}
+    const data={lines:found.sort((a,b)=>a.bbox.y0-b.bbox.y0||a.bbox.x0-b.bbox.x0)};
     const lines=(data.lines||[]).filter(l=>l.confidence>10).map(l=>({b:l.bbox,s:l.text.replace(/\s+(?=[\u3000-\u9fff\uff00-\uffef])/g,'').replace(/([\u3000-\u9fff\uff00-\uffef])\s+/g,'$1').trim()})).filter(o=>/[\u4e00-\u9fff]/.test(o.s)).slice(0,30);
     if(!lines.length){picSt('중국어 글자를 못 읽었어. 더 가까이, 밝은 곳에서 다시 찍어줘.');return}
     picSt('번역 중…');let fail=0;
