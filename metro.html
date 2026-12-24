@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>상하이 지하철 노선</title>
+<style>[hidden]{display:none!important}body{margin:0}:root{padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+/* 레이아웃: 한 손으로 넘기는 수첩. 상단 고정 탭 4개, 본문은 세로 타임라인, 택시 탭은 한자를 크게. */
+:root{
+  --bg:#F1F4F7; --surface:#FFFFFF; --ink:#15212C; --muted:#586878; --line:#D8E0E7;
+  --accent:#1D5C8F; --accent-ink:#FFFFFF; --tint:#E3EEF7; --seal:#B93A2E;
+  --font-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --font-zh:"Noto Serif SC","Songti SC","PingFang SC","Hiragino Mincho ProN",serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1620; --surface:#16222E; --ink:#E8EEF3; --muted:#93A3B2; --line:#25364A;
+    --accent:#6FB2E8; --accent-ink:#0E1620; --tint:#1B3248; --seal:#E8695B; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1620; --surface:#16222E; --ink:#E8EEF3; --muted:#93A3B2; --line:#25364A;
+  --accent:#6FB2E8; --accent-ink:#0E1620; --tint:#1B3248; --seal:#E8695B; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{
+  background:var(--bg); color:var(--ink); font-family:var(--font-body); font-size:16px; line-height:1.55;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));
+  padding-right:max(16px, env(safe-area-inset-right, 0px));
+  padding-block:0 48px;
+}
+body::before{content:""; position:fixed; inset:0 0 auto; height:env(safe-area-inset-top, 0px); z-index:10; background:var(--bg)}
+.wrap{max-width:640px; margin:0 auto}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px; border-radius:6px}
+
+body{margin:0}
+[hidden]{display:none!important}
+h1{font-size:1.4rem; margin:16px 0 12px}
+.btn{border-radius:12px; border:0; background:var(--accent); color:var(--accent-ink); font-weight:700}
+.mnone{color:var(--muted); font-size:.9rem}
+.mfield{margin-bottom:8px}
+.mfield label{display:block; font-weight:700; font-size:.85rem; color:var(--muted)}
+.mfield input{width:100%; font:inherit; font-size:16px; padding:12px; border-radius:12px; border:1px solid var(--line); background:var(--surface); color:var(--ink)}
+.mfav{display:flex; flex-wrap:wrap; gap:6px; margin:8px 0}
+.mfav button,.mopt{font:inherit; border:1px solid var(--line); background:var(--surface); color:var(--ink); border-radius:999px; padding:7px 12px}
+.mopt{display:flex; align-items:center; gap:6px; width:100%; margin-top:4px; border-radius:10px; text-align:left}
+.mopt .mzh{flex:1}
+.mbadge{display:inline-grid; place-items:center; min-width:26px; height:26px; padding:0 5px; border-radius:13px; font-size:.85rem; flex:none}
+.mzh{font-family:var(--font-zh); color:var(--muted); margin-left:8px; font-size:.9rem}
+.msum{display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin:14px 0}
+.mgo{font:inherit; font-size:1.05rem; padding:10px 22px}
+.mhead{display:flex; gap:10px; align-items:center; margin:12px 0 4px}
+.mhead small{display:block; color:var(--muted)}
+ol.mline{list-style:none; margin:0; padding:0}
+.mline li{position:relative; padding-left:38px}
+.mline li::before{content:""; position:absolute; left:9px; top:0; bottom:0; width:8px; background:var(--c)}
+.mline li:first-child::before{top:50%}
+.mline li:last-child::before{bottom:50%}
+.mline li::after{content:""; position:absolute; left:7px; top:50%; margin-top:-6px; width:6px; height:6px; border-radius:50%; background:var(--bg); border:3px solid var(--c)}
+.mline li.end::after{left:4px; margin-top:-9px; width:12px; height:12px}
+.mline button{display:flex; align-items:center; flex-wrap:wrap; width:100%; font:inherit; background:none; border:0; color:var(--ink); text-align:left; padding:8px 4px; min-height:40px}
+.mline li.end .mko{font-weight:700}
+.mline em{margin-left:auto; font-style:normal; font-weight:700; color:var(--seal)}
+.mline li.past{opacity:.35}
+.mline li.now{background:var(--tint); border-radius:10px}
+.mline li.now::after{background:var(--seal); border-color:var(--seal); left:4px; margin-top:-9px; width:12px; height:12px}
+.mline li.now button::after{content:"📍 지금"; margin-left:auto; font-weight:700}
+#m-bar{position:fixed; left:0; right:0; bottom:0; z-index:12; background:var(--surface); border-top:2px solid var(--accent); padding:10px max(16px, env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px))}
+#m-bar .row{display:flex; gap:8px; margin-top:8px}
+#m-bar button{font:inherit; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--ink); padding:11px 12px}
+#m-bar #m-step{flex:1; background:var(--accent); color:var(--accent-ink); font-weight:700; border:0}
+#tab-metro{padding-bottom:140px}
+.mhere{font:inherit; font-weight:700; margin-top:6px; border:1px solid var(--accent); background:var(--tint); color:var(--accent); border-radius:999px; padding:8px 14px}
+.mopt small{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>상하이 지하철 노선</h1>
+<section class="tab" id="tab-metro" aria-label="지하철 노선">
+    <div class="mfield"><label for="m-from">출발역</label><input id="m-from" placeholder="한글·한자·영어로 검색" autocomplete="off"><button type="button" class="mhere" id="m-here">📍 현재 위치로</button><div id="m-sg-from"></div></div>
+    <div class="mfield"><label for="m-to">도착역</label><input id="m-to" placeholder="예: 디즈니, 豫园, airport" autocomplete="off"><div id="m-sg-to"></div></div>
+    <div class="mfav"><button type="button" id="m-swap">⇅ 바꾸기</button><label>자주 가는 곳 → <select id="m-favfor" style="font:inherit;font-size:16px"><option value="from">출발</option><option value="to" selected>도착</option></select></label></div>
+    <div class="mfav"><button type="button" data-mfav="南京东路">난징동루</button><button type="button" data-mfav="豫园">예원</button><button type="button" data-mfav="一大会址·新天地">신천지</button><button type="button" data-mfav="陆家嘴">동방명주</button><button type="button" data-mfav="迪士尼">디즈니</button><button type="button" data-mfav="浦东1号2号航站楼">푸동공항</button></div>
+    <label><input type="checkbox" id="m-less"> 환승 적은 길 우선</label>
+    <div id="m-out"></div>
+    <div id="m-bar" hidden><strong id="m-left"></strong><div id="m-next"></div><div class="row"><button type="button" id="m-back">◀ 이전</button><button type="button" id="m-step">다음 역 도착 ▶</button><button type="button" id="m-stop">끝</button></div></div>
+    <p class="mnone">1~18호선만 있어(공항연결선·자기부상 제외). 시간은 어림값이야. 막차 시간과 공사 구간은 역 안내판을 확인해.</p>
+  </section>
+</div>
+<script>
+(function(){
+const D={"s":[["富锦路","푸진루","Fujin Road"],["友谊西路","유이시루","West Youyi Road"],["宝安公路","바오안궁루","Bao'an Highway"],["共富新村","궁푸신춘","Gongfu Xincun"],["呼兰路","후란루","Hulan Road"],["通河新村","퉁허신춘","Tonghe Xincun"],["共康路","궁캉루","Gongkang Road"],["彭浦新村","펑푸신춘","Pengpu Xincun"],["汶水路","원수이루","Wenshui Road"],["上海马戏城","상하이 마시청","Shanghai Circus World"],["延长路","옌창루","Yanchang Road"],["中山北路","중산베이루","North Zhongshan Road"],["上海火车站","상하이 기차역","Shanghai Railway Station"],["汉中路","한중루","Hanzhong Road"],["新闸路","신자루","Xinzha Road"],["人民广场","인민광장","People's Square"],["一大会址·黄陂南路","황피난루(임시정부·신천지)","Site of the First CPC NationalCongress · South Huangpi Road"],["陕西南路","산시난루","South Shaanxi Road"],["常熟路","창수루","Changshu Road"],["衡山路","헝산루","Hengshan Road"],["徐家汇","쉬자후이","Xujiahui"],["上海体育馆","상하이 티위관","Shanghai Indoor Stadium"],["漕宝路","차오바오루","Caobao Road"],["上海南站","상하이남역","Shanghai South Railway Station"],["锦江乐园","진장러위안","Jinjiang Park"],["莲花路","롄화루","Lianhua Road"],["外环路","와이환루","Waihuanlu"],["莘庄","신좡","Xinzhuang"],["蟠祥路","판샹루","Panxiang Road"],["国家会展中心","궈자후이잔중신","National Exhibition and Convention Center"],["虹桥火车站","훙차오 기차역","Hongqiao Railway Station"],["虹桥2号航站楼","훙차오공항 T2","Hongqiao Airport Terminal 2"],["淞虹路","쑹훙루","Songhong Road"],["北新泾","베이신징","Beixinjing"],["威宁路","웨이닝루","Weining Road"],["娄山关路","러우산관루","Loushanguan Road"],["中山公园","중산궁위안","Zhongshan Park"],["江苏路","장쑤루","Jiangsu Road"],["静安寺","징안쓰","Jing'an Temple"],["南京西路","난징시루","West Nanjing Road"],["南京东路","난징동루","East Nanjing Road"],["陆家嘴","루자쭈이(동방명주)","Lujiazui"],["浦东南路","푸둥난루","South Pudong Road"],["世纪大道","스지다다오(세기대로)","Century Avenue"],["上海科技馆","상하이과학관","Shanghai Science and Technology Museum"],["世纪公园","세기공원","Century Park"],["龙阳路","룽양루","Longyang Road"],["张江高科","장장가오커","Zhangjiang Hi-Tech Park"],["金科路","진커루","Jinke Road"],["广兰路","광란루","Guanglan Road"],["唐镇","탕전","Tangzhen"],["创新中路","촹신중루","Middle Chuangxin Road"],["华夏东路","화샤둥루","East Huaxia Road"],["川沙","촨사","Chuansha"],["凌空路","링쿵루","Lingkong Road"],["远东大道","위안둥다다오","Yuandong Avenue"],["海天三路","하이톈싼루","Haitiansan Road"],["浦东1号2号航站楼","푸동공항 T1·T2","Pudong Airport Terminal 1&2"],["江杨北路","장양베이루","North Jiangyang Road"],["铁力路","톄리루","Tieli Road"],["友谊路","유이루","Youyi Road"],["宝杨路","바오양루","Baoyang Road"],["水产路","수이찬루","Shuichan Road"],["淞滨路","쑹빈루","Songbin Road"],["张华浜","장화방","Zhanghuabang"],["淞发路","쑹파루","Songfa Road"],["长江南路","창장난루","South Changjiang Road"],["殷高西路","인가오시루","West Yingao Road"],["江湾镇","장완전","Jiangwan Town"],["大柏树","다바이수","Dabaishu"],["赤峰路","츠펑루","Chifeng Road"],["虹口足球场","훙커우쭈추창","Hongkou Football Stadium"],["东宝兴路","둥바오싱루","Dongbaoxing Road"],["宝山路","바오산루","Baoshan Road"],["中潭路","중탄루","Zhongtan Road"],["镇坪路","전핑루","Zhenping Road"],["曹杨路","차오양루","Caoyang Road"],["金沙江路","진사장루","Jinshajiang Road"],["延安西路","옌안시루","West Yan'an Road"],["虹桥路","훙차오루","Hongqiao Road"],["宜山路","이산루","Yishan Road"],["漕溪路","차오시루","Caoxi Road"],["龙漕路","룽차오루","Longcao Road"],["石龙路","스룽루","Shilong Road"],["上海体育场","상하이 티위창","Shanghai Stadium"],["东安路","둥안루","Dong'an Road"],["大木桥路","다무차오루","Damuqiao Road"],["鲁班路","루반루","Luban Road"],["西藏南路","시짱난루","South Xizang Road"],["南浦大桥","난푸다차오","Nanpu Bridge"],["塘桥","탕차오","Tangqiao"],["蓝村路","란춘루","Lancun Road"],["浦电路(4号线)","푸뎬루","Pudian Road"],["浦东大道","푸둥다다오","Pudong Avenue"],["杨树浦路","양수푸루","Yangshupu Road"],["大连路","다롄루","Dalian Road"],["临平路","린핑루","Linping Road"],["海伦路","하이룬루","Hailun Road"],["春申路","춘선루","Chunshen Road"],["银都路","인더우루","Yindu Road"],["颛桥","좐차오","Zhuanqiao"],["北桥","베이차오","Beiqiao"],["剑川路","젠촨루","Jianchuan Road"],["东川路","둥촨루","Dongchuan Road"],["金平路","진핑루","Jinping Road"],["华宁路","화닝루","Huaning Road"],["文井路","원징루","Wenjing Road"],["闵行开发区","민싱카이파취","Minhang Development Zone"],["江川路","장촨루","Jiangchuan Road"],["西渡","시두","Xidu"],["萧塘","샤오탕","Xiaotang"],["奉浦大道","펑푸다다오","Fengpu Avenue"],["环城东路","환청둥루","Huanchengdong Road"],["望园路","왕위안루","Wangyuan Road"],["金海湖","진하이후","Jinhai Lake"],["奉贤新城","펑셴신청","Fengxian Xincheng"],["东方体育中心","둥팡티위중신","Oriental Sports Center"],["灵岩南路","링옌난루","South Lingyan Road"],["上南路","상난루","Shangnan Road"],["华夏西路","화샤시루","West Huaxia Road"],["高青路","가오칭루","Gaoqing Road"],["东明路","둥밍루","Dongming Road"],["高科西路","가오커시루","West Gaoke Road"],["临沂新村","린이신춘","Linyi Xincun"],["上海儿童医学中心","상하이 얼퉁이쉐중신","Shanghai Children'smedical centre"],["浦电路","푸뎬루","Pudian Road"],["源深体育中心","위안선티위중신","Yuanshen Stadium"],["民生路","민성루","Minshen Road"],["北洋泾路","베이양징루","Beiyangjing Road"],["德平路","더핑루","Deping Road"],["云山路","윈산루","Yunshan Road"],["金桥路","진차오루","Jinqiao Road"],["博兴路","보싱루","Boxing Road"],["五莲路","우롄루","Wulian Road"],["巨峰路","쥐펑루","Jufeng Road"],["东靖路","둥징루","Dongjing Road"],["五洲大道","우저우다다오","Wuzhou Avenue"],["洲海路","저우하이루","Zhouhai Road"],["外高桥保税区南","와이가오차오바오수이취난","South WaigaoqiaoFree Trade Zone"],["航津路","항진루","Hangjin Road"],["外高桥保税区北","와이가오차오바오수이취베이","North WaigaoqiaoFree Trade Zone"],["港城路","강청루","Gangcheng Road"],["美兰湖","메이란후","Meilan Lake"],["罗南新村","뤄난신춘","Luonan Xincun"],["潘广路","판광루","Panguang Road"],["刘行","류싱","Liuhang"],["顾村公园","구춘궁위안","Gucun Park"],["祁华路","치화루","Qihua Road"],["上海大学","상하이 다쉐","Shanghai University"],["南陈路","난천루","Nanchen Road"],["上大路","상다루","Shangda Road"],["场中路","창중루","Changzhong Road"],["大场镇","다창전","Dachang Town"],["行知路","싱즈루","Xingzhi Road"],["大华三路","다화싼루","Dahuasan Road"],["新村路","신춘루","Xincun Road"],["岚皋路","란가오루","Lan'gao Road"],["长寿路","창서우루","Changshou Road"],["昌平路","창핑루","Changping Road"],["肇嘉浜路","자오자방루","Zhaojiabang Road"],["龙华中路","룽화중루","Middle Longhua Road"],["后滩","허우탄","Houtan"],["长清路","장칭루","Changqing Road"],["耀华路","야오화루","Yaohua Road"],["云台路","윈타이루","Yuntai Road"],["杨高南路","양가오난루","South Yanggao Road"],["锦绣路","진슈루","Jinxiu Road"],["芳华路","팡화루","Fanghua Road"],["花木路","화무루","Huamu Road"],["市光路","스광루","Shiguang Road"],["嫩江路","넌장루","Nenjiang Road"],["翔殷路","샹인루","Xiangyin Road"],["黄兴公园","황싱궁위안","Huangxing Park"],["延吉中路","옌지중루","Middle Yanji Road"],["黄兴路","황싱루","Huangxing Road"],["江浦路","장푸루","Jiangpu Road"],["鞍山新村","안산신춘","Anshan Xincun"],["四平路","쓰핑루","Siping Road"],["曲阳路","취양루","Quyang Road"],["西藏北路","시짱베이루","North Xizang Road"],["中兴路","중싱루","Zhongxin Road"],["曲阜路","취푸루","Qufu Road"],["大世界","다스제","Dashijie"],["老西门","라오시먼","Laoximen"],["陆家浜路","루자방루","Lujiabang Road"],["中华艺术宫","중화예술궁","China Art Museum"],["成山路","청산루","Chengshan Road"],["杨思","양쓰","Yangsi"],["凌兆新村","링자오신춘","Linzhao Xincun"],["芦恒路","루헝루","Luheng Road"],["浦江镇","푸장전","Pujiang Town"],["江月路","장웨루","Jiangyue Road"],["联航路","롄항루","Lianhang Road"],["沈杜公路","선두궁루","Shendu Highway"],["松江南站","쑹장난잔","Songjiang South Railway Station"],["醉白池","쭈이바이츠","Zuibaichi Park"],["松江体育中心","쑹장티위중신","Songjiang Sports Center"],["松江新城","쑹장신청","Songjiang Xincheng"],["松江大学城","쑹장다쉐청","Songjiang University Town"],["洞泾","둥징","Dongjing"],["佘山","서산","Sheshan"],["泗泾","쓰징","Sijing"],["九亭","주팅","Jiuting"],["中春路","중춘루","Zhongchun Road"],["七宝","치바오","Qibao"],["星中路","싱중루","Xingzhong Road"],["合川路","허촨루","Hechuan Road"],["漕河泾开发区","차오허징카이파취","Caohejing Hi-Tech Park"],["桂林路","구이린루","Guilin Road"],["嘉善路","자산루","Jiashan Road"],["打浦桥","다푸차오","Dapuqiao"],["马当路","마당루","Madang Road"],["小南门","샤오난먼","Xiaonanmen"],["商城路","상청루","Shangcheng Road"],["杨高中路","양가오중루","Middle Yanggao Road"],["芳甸路","팡뎬루","Fangdian Road"],["蓝天路","란톈루","Lantian Road"],["台儿庄路","타이얼좡루","Taierzhuang Road"],["金桥","진차오","Jinqiao"],["金吉路","진지루","Jinji Road"],["金海路","진하이루","Jinhai Road"],["顾唐路","구탕루","Gutang Road"],["民雷路","민레이루","Minlei Road"],["曹路","차오루","Caolu"],["航中路","항중루","Hangzhong Road"],["紫藤路","쯔텅루","Ziteng Road"],["龙柏新村","룽바이신춘","Longbai Xincun"],["龙溪路","룽시루","Longxi Road"],["水城路","수이청루","Shuicheng Road"],["伊犁路","이리루","Yili Road"],["宋园路","쑹위안루","Songyuan Road"],["交通大学","자오퉁대학","Jiao Tong University"],["上海图书馆","상하이도서관","Shanghai Library"],["一大会址·新天地","신톈디","Site of the First CPCNational Congress · Xintiandi"],["豫园","위위안(예원)","Yuyuan Garden"],["天潼路","톈퉁루","Tiantong Road"],["四川北路","쓰촨베이루","North Sichuan Road"],["邮电新村","유뎬신춘","Youdian Xincun"],["同济大学","퉁지다쉐","Tongji University"],["国权路","궈취안루","Guoquan Road"],["五角场","우자오창","Wujiaochang"],["江湾体育场","장완티위창","Jiangwan Stadium"],["三门路","싼먼루","Sanmen Road"],["殷高东路","인가오둥루","East Yingao Road"],["新江湾城","신장완청","Xinjiangwancheng"],["国帆路","궈판루","Guofan Road"],["双江路","솽장루","Shuangjiang Road"],["高桥西","가오차오시","West Gaoqiao"],["高桥","가오차오","Gaoqiao"],["基隆路","지룽루","Jilong Road"],["虹桥1号航站楼","훙차오공항 T1","Hongqiao Airport Terminal 1"],["上海动物园","상하이동물원","Shanghai Zoo"],["花桥","화차오","Huaqiao"],["光明路","광밍루","Guangming Road"],["兆丰路","자오펑루","Zhaofeng Road"],["安亭","안팅","Anting"],["上海汽车城","상하이 치처청","Shanghai Automobile City"],["昌吉东路","창지둥루","East Changji Road"],["上海赛车场","상하이 싸이처창","Shanghai Circuit"],["嘉定新城","자딩신청","Jiading Xincheng"],["马陆","마루","Malu"],["陈翔公路","천샹궁루","Chenxiang Highway"],["南翔","난샹","Nanxiang"],["桃浦新村","타오푸신춘","Taopu Xincun"],["武威路","우웨이루","Wuwei Road"],["祁连山路","치롄산루","Qilianshan Road"],["李子园","리쯔위안","Liziyuan"],["上海西站","상하이 시잔","Shanghai West Railway Station"],["真如","전루","Zhenru"],["枫桥路","펑차오루","Fengqiao Road"],["隆德路","룽더루","Longde Road"],["上海游泳馆","상하이 유융관","Shanghai Swimming Center"],["龙华","룽화","Longhua"],["云锦路","윈진루","Yunjin Road"],["龙耀路","룽야오루","Longyao Road"],["三林","싼린","Sanlin"],["三林东","싼린둥","East Sanlin"],["浦三路","푸싼루","Pusan Road"],["康恒路","캉헝루","Kangheng Road"],["御桥","위차오","Yuqiao"],["罗山路","뤄산루","Luoshan Road"],["秀沿路","슈옌루","Xiuyan Road"],["康新公路","캉신궁루","Kangxin Highway"],["迪士尼","디즈니랜드","Disney Resort"],["嘉定北","자딩베이","North Jiading"],["嘉定西","자딩시","West Jiading"],["白银路","바이인루","Baiyin Road"],["七莘路","치선루","Qixin Road"],["虹莘路","훙선루","Hongxin Road"],["顾戴路","구다이루","Gudai Road"],["东兰路","둥란루","Donglan Road"],["虹梅路","훙메이루","Hongmei Road"],["虹漕路","훙차오루","Hongcao Road"],["桂林公园","구이린궁위안","Guilin Park"],["国际客运中心","궈지커윈중신","International Cruise Terminal"],["提篮桥","티란차오","Tilanqiao"],["江浦公园","장푸궁위안","Jiangpu Park"],["宁国路","닝궈루","Ningguo Road"],["隆昌路","룽창루","Longchang Road"],["爱国路","아이궈루","Aiguo Road"],["复兴岛","푸싱다오","Fuxing Island"],["东陆路","둥루루","Donglu Road"],["杨高北路","양가오베이루","North Yanggao Road"],["金京路","진징루","Jinjing Road"],["申江路","선장루","Shenjiang Road"],["金运路","진윈루","Jinyun Road"],["金沙江西路","진사장시루","West Jinshajiang Road"],["丰庄","펑좡","Fengzhuang"],["祁连山南路","치롄산난루","South Qilianshan Road"],["真北路","전베이루","Zhenbei Road"],["大渡河路","다두허루","Daduhe Road"],["武宁路","우닝루","Wuning Road"],["江宁路","장닝루","Jiangning Road"],["自然博物馆","쯔란보우관","Shanghai NaturalHistory Museum"],["淮海中路","화이하이중루","Middle Huaihai Road"],["世博会博物馆","스보후이보우관","World Expo Museum"],["世博大道","스보다다오","Shibo Avenue"],["华鹏路","화펑루","Huapeng Road"],["下南路","샤난루","Xia'nan Road"],["北蔡","베이차이","Beicai"],["陈春路","천춘루","Chenchun Road"],["莲溪路","롄시루","Lianxi Road"],["华夏中路","화샤중루","Middle Huaxia Road"],["中科路","중커루","Zhongke Road"],["学林路","쉐린루","Xuelin Road"],["张江路","장장루","Zhangjiang Road"],["封浜","펑방","Fengbang"],["乐秀路","러슈루","Lexiu Road"],["临洮路","린타오루","Lintao Road"],["嘉怡路","자이루","Jiayi Road"],["定边路","딩볜루","Dingbian Road"],["真新新村","전신신춘","Zhenxin Xincun"],["真光路","전광루","Zhenguang Road"],["铜川路","퉁촨루","Tongchuan Road"],["中宁路","중닝루","Zhongning Road"],["武定路","우딩루","Wuding Road"],["源深路","위안선루","Yuanshen Road"],["昌邑路","창이루","Changyi Road"],["歇浦路","셰푸루","Xiepu Road"],["龙居路","룽쥐루","Longju Road"],["黄杨路","황양루","Huangyang Road"],["云顺路","윈순루","Yunshun Road"],["浦东足球场","푸동축구장","Pudong Football Stadium"],["金粤路","진웨루","Jinyue Road"],["桂桥路","구이차오루","Guiqiao Road"],["锦秋路","진추루","Jinqiu Road"],["丰翔路","펑샹루","Fengxiang Road"],["南大路","난다루","Nanda Road"],["祁安路","치안루","Qi`an Road"],["古浪路","구랑루","Gulang Road"],["武威东路","우웨이둥루","East Wuwei Road"],["梅岭北路","메이링베이루","North Meiling Road"],["长风公园","장펑궁위안","Changfeng Park"],["红宝石路","훙바오스루","Hongbaoshi Road"],["姚虹路","야오훙루","Yaohong Road"],["吴中路","우중루","Wuzhong Road"],["华东理工大学","화둥리궁다쉐","East China University ofScience and Technology"],["罗秀路","뤄슈루","Luoxiu Road"],["朱梅路","주메이루","Zhumei Road"],["华泾西","화징시","West Huajing"],["虹梅南路","훙메이난루","South Hongmei Road"],["景西路","징시루","Jingxi Road"],["曙建路","수젠루","Shujian Road"],["双柏路","솽바이루","Shuangbai Road"],["元江路","위안장루","Yuanjiang Road"],["永德路","융더루","Yongde Road"],["紫竹高新区","쯔주가오신취","Zizhu Hi-tech Park"],["周浦东","저우푸둥","East Zhoupu"],["鹤沙航城","허사항청","Heshahangcheng"],["航头东","항터우둥","East Hangtou"],["新场","신창","Xinchang"],["野生动物园","예성둥우위안","Wild Animal Park"],["惠南","후이난","Huinan"],["惠南东","후이난둥","East Huinan"],["书院","수위안","Shuyuan"],["临港大道","린강다다오","Lingang Avenue"],["滴水湖","디수이후","Dishui Lake"],["蟠龙路","판룽루","Panlong Road"],["徐盈路","쉬잉루","Xuying Road"],["徐泾北城","쉬징베이청","Xujingbeicheng"],["嘉松中路","자쑹중루","Middle Jiasong Road"],["赵巷","자오샹","Zhaoxiang"],["汇金路","후이진루","Huijin Road"],["青浦新城","칭푸신청","Qingpu Xincheng"],["漕盈路","차오잉루","Caoying Road"],["淀山湖大道","뎬산후다다오","Dianshanhu Avenue"],["朱家角","주자자오","Zhujiajiao"],["东方绿舟","둥팡뤼저우","Oriental Land"],["西岑","시천","Xicen"],["殷高路","인가오루","Yingao Road"],["上海财经大学","상하이 차이징다쉐","Shanghai University of Finance and Economics"],["复旦大学","푸단다쉐","Fudan University"],["抚顺路","푸순루","Fushun Road"],["平凉路","핑량루","Pingliang Road"],["丹阳路","단양루","Danyang Road"],["迎春路","잉춘루","Yingchun Road"],["芳芯路","팡신루","Fangxin Road"],["北中路","베이중루","Beizhong Road"],["康桥","캉차오","Kangqiao"],["周浦","저우푸","Zhoupu"],["繁荣路","판룽루","Fanrong Road"],["沈梅路","선메이루","Shenmei Road"],["鹤涛路","허타오루","Hetao Road"],["下沙","샤사","Xiasha"],["航头","항터우","Hangtou"]],"l":[{"n":"1","c":"#E3002B","i":"#fff","loop":false,"p":[[0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27]]},{"n":"2","c":"#82BF25","i":"#000","loop":false,"p":[[28,29,30,31,32,33,34,35,36,37,38,39,15,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57]]},{"n":"3","c":"#FCD600","i":"#000","loop":false,"p":[[58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,12,74,75,76,77,36,78,79,80,81,82,83,23]]},{"n":"4","c":"#461D84","i":"#fff","loop":true,"p":[[80,21,84,85,86,87,88,89,90,91,92,43,93,94,95,96,97,73,12,74,75,76,77,36,78,79]]},{"n":"5","c":"#944D9A","i":"#fff","loop":false,"p":[[27,98,99,100,101,102,103,104,105,106,107],[27,98,99,100,101,102,103,108,109,110,111,112,113,114,115]]},{"n":"6","c":"#D40068","i":"#fff","loop":false,"p":[[116,117,118,119,120,121,122,123,124,91,125,43,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141]]},{"n":"7","c":"#ED6F00","i":"#000","loop":false,"p":[[142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,75,157,158,38,18,159,85,160,161,162,163,164,122,165,166,167,46,168]]},{"n":"8","c":"#0094D8","i":"#fff","loop":false,"p":[[169,170,171,172,173,174,175,176,177,178,71,179,180,181,15,182,183,184,88,185,163,186,187,116,188,189,190,191,192,193]]},{"n":"9","c":"#87CAED","i":"#000","loop":false,"p":[[194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,80,20,159,209,210,211,184,212,213,43,214,215,216,217,218,219,220,221,222,223]]},{"n":"10","c":"#C6AFD4","i":"#000","loop":false,"p":[[224,225,226,227,228,229,230,79,231,232,17,233,183,234,40,235,236,97,237,177,238,239,240,241,242,243,244,245,246,247,248,141,249],[30,31,250,251,227,228,229,230,79,231,232,17,233,183,234,40,235,236,97,237,177,238,239,240,241,242,243,244,245,246,247,248,141,249]]},{"n":"11","c":"#871C2B","i":"#fff","loop":false,"p":[[252,253,254,255,256,257,258,259,260,261,262,263,264,265,266,267,268,269,76,270,37,231,20,271,272,273,274,116,275,276,277,278,279,280,281,282,283],[284,285,286,259,260,261,262,263,264,265,266,267,268,269,76,270,37,231,20,271,272,273,274,116,275,276,277,278,279,280,281,282,283]]},{"n":"12","c":"#007A60","i":"#fff","loop":false,"p":[[287,288,289,290,291,292,293,22,82,272,160,86,209,17,39,13,181,235,294,295,95,296,297,298,299,300,301,134,302,303,304,220]]},{"n":"13","c":"#E999C0","i":"#000","loop":false,"p":[[305,306,307,308,309,310,77,270,311,157,312,13,313,39,314,233,211,315,316,162,186,121,317,318,319,320,321,322,323,324,325]]},{"n":"14","c":"#626020","i":"#fff","loop":false,"p":[[326,327,328,329,330,331,332,333,268,334,76,311,335,38,16,182,234,41,42,93,336,337,338,339,130,216,340,341,342,343,344]]},{"n":"15","c":"#BCA886","i":"#000","loop":false,"p":[[146,345,346,347,348,349,350,267,333,351,310,352,35,353,354,355,208,293,23,356,357,358,359,360,361,362,363,364,365,366]]},{"n":"16","c":"#98D1C0","i":"#000","loop":false,"p":[[46,322,280,367,368,369,370,371,372,373,374,375,376]]},{"n":"17","c":"#BC796F","i":"#fff","loop":false,"p":[[30,29,377,378,379,380,381,382,383,384,385,386,387,388]]},{"n":"18","c":"#C4984F","i":"#000","loop":false,"p":[[66,389,390,391,239,392,175,296,393,394,337,127,214,395,46,396,397,321,279,398,399,400,401,402,403,404]]}]}, S=D.s, L=D.l;
+const Q=id=>document.getElementById(id);
+const save=()=>{try{localStorage.setItem('shtour.metro',JSON.stringify(st));}catch(e){}};
+let st={from:null,to:null,pos:0,on:false,less:false};
+try{Object.assign(st,JSON.parse(localStorage.getItem('shtour.metro')||'{}'));}catch(e){}
+const idx=zh=>S.findIndex(s=>s[0]===zh);
+const byStation=S.map(()=>[]), nodes=new Map();
+const node=(s,l,p)=>{const k=s+','+l+','+p; if(!nodes.has(k)){const n={s,l,p,e:[]}; nodes.set(k,n); byStation[s].push(n);} return nodes.get(k);};
+L.forEach((l,li)=>l.p.forEach((path,pi)=>{
+  const link=(a,b)=>{const x=node(a,li,pi),y=node(b,li,pi); x.e.push(y); y.e.push(x);};
+  for(let i=1;i<path.length;i++) link(path[i-1],path[i]);
+  if(l.loop) link(path[path.length-1],path[0]);
+}));
+function route(a,b,less){
+  const tc=less?30:5, dist=new Map(), prev=new Map(), open=new Set();
+  byStation[a].forEach(n=>{dist.set(n,0);open.add(n);});
+  while(open.size){
+    let u=null; open.forEach(n=>{if(!u||dist.get(n)<dist.get(u))u=n;}); open.delete(u);
+    if(u.s===b){ const r=[]; for(let n=u;n;n=prev.get(n)) r.unshift(n); return r; }
+    const go=(v,c)=>{const d=dist.get(u)+c; if(!dist.has(v)||d<dist.get(v)){dist.set(v,d);prev.set(v,u);open.add(v);}};
+    u.e.forEach(v=>go(v,2.3));
+    byStation[u.s].forEach(v=>{ if(v!==u) go(v,v.l===u.l?(prev.has(u)?tc:0):tc); });
+  }
+  return null;
+}
+function segments(r){
+  const segs=[];
+  for(let i=1;i<r.length;i++){
+    if(r[i].s===r[i-1].s) continue;
+    const a=r[i-1],b=r[i]; let g=segs[segs.length-1];
+    if(!g||g.l!==b.l||g.p!==b.p){ g={l:b.l,p:b.p,st:[a.s]}; segs.push(g); }
+    g.st.push(b.s);
+  }
+  return segs;
+}
+function direction(g){
+  const l=L[g.l], path=l.p[g.p];
+  if(l.loop) return '순환선 · 다음 역 '+S[g.st[1]][0]+' 쪽';
+  const fwd=path.indexOf(g.st[1])>path.indexOf(g.st[0]), last=g.st[g.st.length-1], ends=[];
+  l.p.forEach(p=>{ const i=p.indexOf(g.st[0]), j=p.indexOf(last); if(i<0||j<0) return; const e=fwd?p[p.length-1]:p[0]; if(!ends.includes(e)) ends.push(e); });
+  return ends.map(e=>S[e][0]+' ('+S[e][1]+')').join(' 또는 ')+' 방향';
+}
+const badge=l=>'<b class="mbadge" style="background:'+L[l].c+';color:'+L[l].i+'">'+L[l].n+'</b>';
+const lineSet=s=>[...new Set(byStation[s].map(n=>n.l))].map(badge).join('');
+const names=s=>'<span class="mko">'+S[s][1]+'</span><span class="mzh">'+S[s][0]+'</span>';
+function suggest(which){
+  const q=Q('m-'+which).value.trim().toLowerCase().replace(/[\s'·]/g,''), box=Q('m-sg-'+which);
+  if(!q){box.innerHTML='';return;}
+  const hit=S.map((s,i)=>[i,s.map(x=>x.toLowerCase().replace(/[\s'·]/g,''))]).filter(x=>x[1].some(t=>t.includes(q))).sort((a,b)=>(b[1].some(t=>t.startsWith(q))?1:0)-(a[1].some(t=>t.startsWith(q))?1:0)).slice(0,6);
+  box.innerHTML=hit.length?hit.map(x=>'<button type="button" class="mopt" data-mset="'+which+'" data-s="'+x[0]+'">'+names(x[0])+lineSet(x[0])+'</button>').join(''):'<p class="mnone">그런 역이 없어. 한글·한자·영어로 다시 쳐 봐.</p>';
+}
+function set(which,s){ st[which]=s; st.pos=0; st.on=false; Q('m-'+which).value=S[s][1]; Q('m-sg-'+which).innerHTML=''; draw(); }
+function draw(){
+  save();
+  const out=Q('m-out'), bar=Q('m-bar'); bar.hidden=true;
+  if(st.from===null||st.to===null){ out.innerHTML='<p class="mnone">출발역과 도착역을 골라.</p>'; return; }
+  if(st.from===st.to){ out.innerHTML='<p class="mnone">출발역과 도착역이 같아.</p>'; return; }
+  const segs=segments(route(st.from,st.to,st.less));
+  const flat=[]; segs.forEach((g,k)=>g.st.forEach((s,i)=>{ if(k&&!i) return; flat.push(s); }));
+  const total=flat.length-1, ends=[]; let n=0; segs.forEach(g=>{n+=g.st.length-1; ends.push(n);});
+  st.pos=Math.min(st.pos,total);
+  const min=Math.round(total*2.3+(segs.length-1)*5);
+  let html='<div class="msum"><strong>'+total+'개 역 · 환승 '+(segs.length-1)+'번 · 약 '+min+'분</strong>'+(st.on?'':'<button type="button" class="btn primary mgo" data-mgo>▶ 출발</button>')+'</div>';
+  let k=0;
+  segs.forEach((g,si)=>{
+    const c=L[g.l].c;
+    html+='<div class="mhead">'+badge(g.l)+'<div><strong>'+(si?'여기서 '+L[g.l].n+'호선 환승':L[g.l].n+'호선 승차')+'</strong><small>'+direction(g)+'</small></div></div><ol class="mline" style="--c:'+c+'">';
+    g.st.forEach((s,i)=>{
+      const at=k+i, cls=st.on&&at<st.pos?'past':st.on&&at===st.pos?'now':'', endp=i===0||i===g.st.length-1;
+      const tag=i===g.st.length-1?(si===segs.length-1?'<em>하차</em>':'<em>환승</em>'):'';
+      html+='<li class="'+cls+(endp?' end':'')+'"><button type="button" data-mpos="'+at+'">'+names(s)+tag+'</button></li>';
+    });
+    html+='</ol>'; k+=g.st.length-1;
+  });
+  out.innerHTML=html;
+  if(st.on){
+    const left=total-st.pos, si=ends.findIndex(e=>st.pos<e), stop=si<0?total:ends[si], toStop=stop-st.pos, final=stop===total;
+    bar.hidden=false;
+    Q('m-left').textContent=left?'남은 '+left+'개 역 · 약 '+Math.round(left*2.3+(si<0?0:segs.length-1-si)*5)+'분':'도착했어! 🎉';
+    Q('m-next').textContent=!left?S[st.to][1]+' '+S[st.to][0]:toStop===1?'⚠️ 다음 역 '+S[flat[stop]][1]+'에서 '+(final?'내려!':'갈아타!'):'다음: '+S[flat[st.pos+1]][1]+' '+S[flat[st.pos+1]][0]+' · '+toStop+'역 뒤 '+(final?'하차':'환승');
+    Q('m-step').hidden=!left;
+    const now=document.querySelector('.mline li.now'); if(now&&!Q('tab-metro').hidden) now.scrollIntoView({block:'center'});
+  }
+}
+  // 현재 위치 → 가까운 역 (주요 역만, 좌표는 GCJ-02)
+  const C=[['临平路',31.25985,121.49969],['海伦路',31.25755,121.49195],['天潼路',31.24382,121.48227],['南京东路',31.23695,121.48289],['豫园',31.22780,121.48747],['人民广场',31.23280,121.47530],['陆家嘴',31.23820,121.50231],['一大会址·新天地',31.21647,121.47530],['一大会址·黄陂南路',31.22401,121.47304],['南京西路',31.22986,121.45999],['静安寺',31.22351,121.44530],['肇嘉浜路',31.20398,121.46499],['老西门',31.20697,121.48768],['陕西南路',31.21719,121.45953],['世纪大道',31.22980,121.52540],['大世界',31.22722,121.47927],['曲阜路',31.24260,121.47358],['汉中路',31.24162,121.45832],['国际客运中心',31.25126,121.50086],['浦东南路',31.23838,121.51182],['陆家浜路',31.21177,121.48611],['徐家汇',31.20310,121.44534],['嘉善路',31.20015,121.45271],['打浦桥',31.20631,121.46869],['马当路',31.20993,121.47621],['常熟路',31.21534,121.44842],['提篮桥',31.25323,121.50580],['上海科技馆',31.21727,121.54545],['迪士尼',31.14201,121.66853],['浦东1号2号航站楼',31.14900,121.80700],['上海火车站',31.24963,121.45794]];
+  function gcj(la,lo){
+    const a=6378245, ee=0.00669342162296594323, P=Math.PI, x=lo-105, y=la-35;
+    const w=v=>(20*Math.sin(6*v*P)+20*Math.sin(2*v*P))*2/3;
+    let dLa=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x))+w(x)+(20*Math.sin(y*P)+40*Math.sin(y/3*P))*2/3+(160*Math.sin(y/12*P)+320*Math.sin(y*P/30))*2/3;
+    let dLo=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x))+w(x)+(20*Math.sin(x*P)+40*Math.sin(x/3*P))*2/3+(150*Math.sin(x/12*P)+300*Math.sin(x/30*P))*2/3;
+    const r=la/180*P, m=1-ee*Math.sin(r)**2, sm=Math.sqrt(m);
+    dLa=dLa*180/((a*(1-ee))/(m*sm)*P); dLo=dLo*180/(a/sm*Math.cos(r)*P);
+    return [la+dLa,lo+dLo];
+  }
+  function here(){
+    const box=Q('m-sg-from'), say=t=>{box.innerHTML='<p class="mnone">'+t+'</p>';};
+    const fail='위치를 못 가져왔어. 이 화면에서는 막혀 있을 수 있어. 설정에서 위치 권한을 확인하거나 역 이름을 검색해.';
+    if(!navigator.geolocation) return say(fail);
+    say('위치를 찾는 중이야…');
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const [la,lo]=gcj(pos.coords.latitude,pos.coords.longitude);
+      const near=C.map(c=>[idx(c[0]),Math.hypot((c[1]-la)*111000,(c[2]-lo)*95200)]).filter(x=>x[0]>=0).sort((a,b)=>a[1]-b[1]).slice(0,3);
+      if(near[0][1]>1500) return say('1.5km 안에 등록된 주요 역이 없어. 역 이름을 검색해.');
+      set('from',near[0][0]);
+      box.innerHTML='<p class="mnone">주요 역 중 가까운 곳이야. 다르면 골라 바꿔.</p>'+near.map(x=>'<button type="button" class="mopt" data-mset="from" data-s="'+x[0]+'">'+names(x[0])+'<small>'+Math.round(x[1]/10)*10+'m</small></button>').join('');
+    },()=>say(fail),{enableHighAccuracy:true,timeout:12000,maximumAge:30000});
+  }
+document.addEventListener('click',e=>{
+  if(e.target.closest('#m-here')) return here();
+  const t=e.target.closest('[data-mset],[data-mpos],[data-mgo],[data-mfav],#m-swap,#m-step,#m-back,#m-stop,#m-less');
+  if(!t) return;
+  if(t.dataset.mset) return set(t.dataset.mset,+t.dataset.s);
+  if(t.dataset.mfav){ return set(Q('m-favfor').value,idx(t.dataset.mfav)); }
+  if(t.hasAttribute('data-mgo')){ st.on=true; st.pos=0; }
+  else if(t.dataset.mpos!==undefined){ if(!st.on) return; st.pos=+t.dataset.mpos; }
+  else if(t.id==='m-swap'){ [st.from,st.to]=[st.to,st.from]; st.pos=0; st.on=false; ['from','to'].forEach(w=>Q('m-'+w).value=st[w]===null?'':S[st[w]][1]); }
+  else if(t.id==='m-step') st.pos++;
+  else if(t.id==='m-back') st.pos=Math.max(0,st.pos-1);
+  else if(t.id==='m-stop'){ st.on=false; st.pos=0; }
+  else if(t.id==='m-less'){ st.less=t.checked; st.pos=0; st.on=false; }
+  draw();
+});
+['from','to'].forEach(w=>{ const i=Q('m-'+w); i.addEventListener('input',()=>suggest(w)); i.addEventListener('focus',()=>{i.select(); Q('m-favfor').value=w;}); if(st[w]!==null&&S[st[w]]) i.value=S[st[w]][1]; else st[w]=null; });
+Q('m-less').checked=st.less;
+draw();
+})();
+</script>
+</body>
+</html>
